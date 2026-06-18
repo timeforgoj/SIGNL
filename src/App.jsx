@@ -751,29 +751,33 @@ function RitualRevealCard({ entry, cardNumber, totalCards, revealPhase, canAdvan
   };
 
   return (
-    <article
-      className={`ritual-reveal-card phase-${revealPhase} ${canAdvance ? "can-advance" : ""}`}
-      onClick={handleCardClick}
-      onKeyDown={handleCardKeyDown}
-      role={canAdvance ? "button" : undefined}
-      tabIndex={canAdvance ? 0 : undefined}
-    >
-      <div className="collector-meta">
-        <span>Velvet Collective, Week 07</span>
-        <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
-      </div>
-      {revealPhase >= 1 && <span className="friend-reveal">{possessive(entry.friend)} Pick</span>}
-      {revealPhase >= 2 ? <AlbumArt song={entry.song} /> : <div className="album-reveal-placeholder" aria-hidden="true"></div>}
-      <div className="ritual-reveal-copy">
-        {revealPhase >= 3 && <h3>{entry.song.title}</h3>}
-        {revealPhase >= 4 && <p>{entry.song.artist}</p>}
-        {revealPhase >= 4 && <button className="audio-preview-button" onClick={(event) => event.stopPropagation()} type="button"><Play size={15} fill="currentColor" /> Preview</button>}
-        {revealPhase >= 5 && (
-          <div className="rarity-reveal-row">
-            <FunnyRarityTag tag={entry.song.funnyTag} />
-            <span><Heart size={15} fill="currentColor" /> {entry.song.likes + (reaction ? 1 : 0)}</span>
-          </div>
-        )}
+    <div className={`ritual-reveal-shell phase-${revealPhase} ${canAdvance ? "can-advance" : ""}`}>
+      <article
+        className="ritual-reveal-card"
+        onClick={handleCardClick}
+        onKeyDown={handleCardKeyDown}
+        role={canAdvance ? "button" : undefined}
+        tabIndex={canAdvance ? 0 : undefined}
+      >
+        <div className="collector-meta">
+          <span>Velvet Collective, Week 07</span>
+          <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
+        </div>
+        {revealPhase >= 1 && <span className="friend-reveal">{possessive(entry.friend)} Pick</span>}
+        {revealPhase >= 2 ? <AlbumArt song={entry.song} /> : <div className="album-reveal-placeholder" aria-hidden="true"></div>}
+        <div className="ritual-reveal-copy">
+          {revealPhase >= 3 && <h3>{entry.song.title}</h3>}
+          {revealPhase >= 4 && <p>{entry.song.artist}</p>}
+          {revealPhase >= 4 && <button className="audio-preview-button" onClick={(event) => event.stopPropagation()} type="button"><Play size={15} fill="currentColor" /> Preview</button>}
+          {revealPhase >= 5 && (
+            <div className="rarity-reveal-row">
+              <FunnyRarityTag tag={entry.song.funnyTag} />
+              <span><Heart size={15} fill="currentColor" /> {entry.song.likes + (reaction ? 1 : 0)}</span>
+            </div>
+          )}
+        </div>
+      </article>
+      <div className="ritual-reveal-controls">
         {revealPhase >= 6 && (
           <div className="reaction-buttons" aria-label="React to card">
             {ritualReactions.map((item) => (
@@ -794,7 +798,7 @@ function RitualRevealCard({ entry, cardNumber, totalCards, revealPhase, canAdvan
         {revealPhase >= 6 && reactionBurst?.reaction && <span className="reaction-burst" key={reactionBurst.id}>{reactionBurst.reaction}</span>}
         {canAdvance && <span className="tap-card-prompt">Tap card for next</span>}
       </div>
-    </article>
+    </div>
   );
 }
 
