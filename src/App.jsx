@@ -564,7 +564,7 @@ function WeeklyRitualScreen({
         <section className="ritual-panel reveal-ritual-panel cinematic-card-stage">
           <div className="ritual-section-header">
             <div>
-              <p>{cardRevealComplete ? "Tap top card" : cardFace === "front" ? "Revealing pick" : isCardFlipping ? "Deck flip" : canFlipCard ? "Tap the deck" : "Deck ready"}</p>
+              <p>{finalCardReady ? "Pack complete" : cardRevealComplete ? "Tap top card" : cardFace === "front" ? "Revealing pick" : isCardFlipping ? "Deck flip" : canFlipCard ? "Tap the deck" : "Deck ready"}</p>
               <h2>Card {revealedCount} of {ritualSubmissions.length}</h2>
             </div>
           </div>
@@ -715,7 +715,7 @@ function PackRevealStage({ entry, cardNumber, totalCards, face, isFlipping, canF
           <em>{canFlip ? "Tap deck to reveal" : "Deck loading..."}</em>
         </button>
       ) : isFlipping ? (
-        <div className="music-card-back music-card-flipping" aria-live="polite">
+        <div className="music-card-back deck-card-back music-card-flipping" aria-live="polite">
           <span>SGNL</span>
           <strong>Flipping the deck...</strong>
           <small>Velvet Collective · Week 07</small>
