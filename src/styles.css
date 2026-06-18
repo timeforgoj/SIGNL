@@ -3543,7 +3543,8 @@ p {
 }
 
 .ritual-pack.opening {
-  animation: ritualPackOpen 3400ms cubic-bezier(.2, .9, .2, 1) both;
+  will-change: transform;
+  animation: ritualPackOpen 4300ms cubic-bezier(.2, .9, .2, 1) both;
 }
 
 .ritual-pack.opening::before {
@@ -3556,7 +3557,8 @@ p {
     repeating-linear-gradient(88deg, rgba(255, 255, 255, 0.1) 0 2px, transparent 2px 7px),
     linear-gradient(105deg, transparent 0 22%, rgba(255, 255, 255, 0.25) 28%, transparent 38% 100%);
   box-shadow: inset 0 0 42px rgba(255, 255, 255, 0.12);
-  animation: packCrinkleTear 2550ms ease-out both;
+  will-change: transform, opacity;
+  animation: packCrinkleTear 3200ms ease-out both;
 }
 
 .pack-top-lip,
@@ -3577,7 +3579,8 @@ p {
     repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 4px, transparent 4px 9px),
     linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.42), rgba(255,255,255,.1));
   transform-origin: 50% 0%;
-  animation: packTopTear 2600ms cubic-bezier(.2, .9, .2, 1) both;
+  will-change: transform, opacity;
+  animation: packTopTear 3300ms cubic-bezier(.2, .9, .2, 1) both;
 }
 
 .pack-torn-mouth {
@@ -3588,7 +3591,8 @@ p {
   background: #080808;
   clip-path: polygon(0 70%, 7% 38%, 16% 66%, 24% 32%, 34% 72%, 44% 36%, 55% 64%, 66% 28%, 76% 70%, 86% 40%, 100% 68%, 100% 100%, 0 100%);
   opacity: 0;
-  animation: packMouthOpen 2500ms 520ms ease-out both;
+  will-change: transform, opacity;
+  animation: packMouthOpen 3000ms 620ms ease-out both;
 }
 
 .pack-crinkle {
@@ -3596,8 +3600,8 @@ p {
   height: 190px;
   top: 82px;
   background: rgba(255, 255, 255, 0.32);
-  filter: blur(0.5px);
   opacity: 0;
+  will-change: transform, opacity;
 }
 
 .pack-crinkle.one {
@@ -3625,8 +3629,9 @@ p {
     radial-gradient(circle at 50% 36%, rgba(249, 199, 79, 0.85), transparent 2.5rem),
     linear-gradient(135deg, #111, #333);
   border: 2px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 22px 42px rgba(0, 0, 0, 0.32);
-  animation: cardBackSlideOut 2600ms 520ms cubic-bezier(.18, .92, .24, 1) both;
+  box-shadow: 0 18px 32px rgba(0, 0, 0, 0.28);
+  will-change: transform, opacity;
+  animation: cardBackSlideOut 3200ms 680ms cubic-bezier(.18, .92, .24, 1) both;
 }
 
 .ritual-section-header {
@@ -3690,6 +3695,7 @@ p {
 .pack-reveal-stage {
   perspective: 1200px;
   min-height: 570px;
+  transform-style: preserve-3d;
 }
 
 .music-card-back,
@@ -3699,7 +3705,9 @@ p {
   padding: 12px;
   border-radius: 26px;
   background: #fff;
-  box-shadow: 0 14px 30px rgba(17, 17, 17, 0.1);
+  box-shadow: 0 12px 24px rgba(17, 17, 17, 0.1);
+  backface-visibility: hidden;
+  contain: layout paint;
 }
 
 .music-card-back {
@@ -3714,6 +3722,7 @@ p {
     linear-gradient(135deg, #111 0%, #263447 56%, #111 100%);
   text-align: center;
   transform-style: preserve-3d;
+  will-change: transform, opacity;
   animation: cardBackEnter 860ms cubic-bezier(.18, .92, .24, 1) both;
 }
 
@@ -3734,10 +3743,12 @@ p {
   background: linear-gradient(105deg, transparent 0 34%, rgba(255, 255, 255, 0.15) 42%, transparent 50%);
   animation: cardBackShimmer 2200ms ease-in-out infinite;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .music-card-flipping {
-  animation: suspenseFlip 760ms cubic-bezier(.4, 0, .2, 1) both;
+  will-change: transform, opacity;
+  animation: suspenseFlip 900ms cubic-bezier(.4, 0, .2, 1) both;
 }
 
 .music-card-back span {
@@ -3772,8 +3783,28 @@ p {
 .ritual-reveal-card {
   position: relative;
   overflow: hidden;
+  min-height: 620px;
   transform-style: preserve-3d;
+  will-change: transform, opacity;
   animation: cardFlipReveal 820ms cubic-bezier(.18, .92, .24, 1) both;
+}
+
+.ritual-reveal-card.can-advance {
+  cursor: pointer;
+}
+
+.ritual-reveal-card.can-advance:hover {
+  transform: translate3d(0, -3px, 0) scale(1.006);
+}
+
+.ritual-reveal-card.can-advance:focus-visible {
+  outline: 2px solid rgba(249, 199, 79, 0.86);
+  outline-offset: 5px;
+}
+
+.pack-reveal-stage.is-advancing-card .ritual-reveal-card {
+  pointer-events: none;
+  animation: cardPlaceIntoCollection 420ms cubic-bezier(.3, .8, .2, 1) both;
 }
 
 .ritual-reveal-card::after {
@@ -3784,6 +3815,7 @@ p {
   pointer-events: none;
   background: radial-gradient(circle at 50% 36%, rgba(255, 255, 255, 0.28), transparent 34%);
   opacity: 0;
+  will-change: transform, opacity;
   animation: revealFlash 850ms ease-out both;
 }
 
@@ -3792,7 +3824,20 @@ p {
   aspect-ratio: 1;
   border: 0;
   border-radius: 20px;
-  animation: albumHeroReveal 820ms 420ms cubic-bezier(.2, .9, .2, 1) both;
+  will-change: transform, opacity;
+  animation: albumHeroReveal 820ms cubic-bezier(.2, .9, .2, 1) both;
+}
+
+.album-reveal-placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.16), transparent 26%),
+    linear-gradient(135deg, rgba(17, 17, 17, 0.08), rgba(17, 17, 17, 0.03));
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.08);
+  will-change: transform, opacity;
+  animation: revealPlaceholderBreathe 1400ms ease-in-out infinite;
 }
 
 .collector-meta,
@@ -3826,22 +3871,23 @@ p {
   background: #111;
   color: #fff;
   font-weight: 950;
-  box-shadow: 0 10px 18px rgba(17, 17, 17, 0.18);
-  animation: friendRevealIn 560ms 220ms cubic-bezier(.2, 1.3, .3, 1) both;
+  box-shadow: 0 8px 14px rgba(17, 17, 17, 0.16);
+  will-change: transform, opacity;
+  animation: friendRevealIn 560ms cubic-bezier(.2, 1.3, .3, 1) both;
 }
 
 .ritual-reveal-copy h3 {
   font-size: 25px;
   line-height: 1;
-  animation: revealTextIn 520ms 760ms ease both;
+  animation: revealTextIn 520ms ease both;
 }
 
 .ritual-reveal-copy p {
-  animation: revealTextIn 520ms 880ms ease both;
+  animation: revealTextIn 520ms ease both;
 }
 
 .audio-preview-button {
-  animation: revealTextIn 520ms 1000ms ease both;
+  animation: revealTextIn 520ms ease both;
 }
 
 .ritual-reveal-copy > div {
@@ -3866,7 +3912,7 @@ p {
 }
 
 .rarity-reveal-row .funny-rarity-tag {
-  animation: rarityTagPop 620ms 1180ms cubic-bezier(.2, 1.5, .3, 1) both;
+  animation: rarityTagPop 620ms cubic-bezier(.2, 1.5, .3, 1) both;
 }
 
 .rarity-reveal-row span {
@@ -3881,7 +3927,7 @@ p {
   display: grid !important;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  animation: revealTextIn 520ms 1360ms ease both;
+  animation: revealTextIn 520ms ease both;
 }
 
 .reaction-buttons button {
@@ -3902,6 +3948,7 @@ p {
 .reaction-buttons button.selected {
   background: #111;
   color: #fff;
+  will-change: transform;
   animation: reactionPop 260ms ease both;
 }
 
@@ -3911,8 +3958,21 @@ p {
   bottom: 42px;
   z-index: 2;
   font-size: 40px;
-  filter: drop-shadow(0 10px 16px rgba(17, 17, 17, 0.22));
+  text-shadow: 0 8px 14px rgba(17, 17, 17, 0.22);
+  will-change: transform, opacity;
   animation: reactionBurst 760ms ease-out both;
+  pointer-events: none;
+}
+
+.tap-card-prompt {
+  justify-self: center;
+  margin-top: 3px;
+  color: rgba(17, 17, 17, 0.54);
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  animation: continuePromptPulse 1200ms ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -4066,17 +4126,205 @@ p {
   text-transform: uppercase;
 }
 
+.app-stage.cinematic-mode {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(249, 199, 79, 0.18), transparent 30%),
+    radial-gradient(circle at 15% 85%, rgba(67, 170, 139, 0.16), transparent 28%),
+    #050506;
+}
+
+body:has(.app-stage.cinematic-mode) {
+  overflow: hidden;
+}
+
+.cinematic-mode .phone-shell {
+  width: min(100vw, 470px);
+  height: min(100vh, 940px);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cinematic-phone-screen {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  background: transparent;
+}
+
+.cinematic-phone-screen .screen-scroll {
+  height: 100%;
+  overflow: auto;
+  padding: 0;
+}
+
+.cinematic-reveal-screen {
+  position: relative;
+  min-height: 100%;
+  padding: 0;
+  color: #fff;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(249, 199, 79, 0.22), transparent 28%),
+    linear-gradient(180deg, #09090b, #111 48%, #050506);
+}
+
+.cinematic-reveal-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  background-image:
+    linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+.cinematic-pack-stage,
+.cinematic-card-stage {
+  position: relative;
+  min-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  padding: 22px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cinematic-pack-stage {
+  display: grid;
+  align-content: center;
+  gap: 22px;
+}
+
+.cinematic-kicker {
+  justify-self: center;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: cinematicTextIn 520ms ease both;
+}
+
+.cinematic-pack-stage .ritual-pack {
+  min-height: min(68vh, 620px);
+  align-content: end;
+  transform: translateZ(0);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.5);
+}
+
+.cinematic-card-stage {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.cinematic-card-stage .ritual-section-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 18px 20px 12px;
+  background: linear-gradient(180deg, rgba(5, 5, 6, 0.94), rgba(5, 5, 6, 0));
+}
+
+.cinematic-card-stage .ritual-section-header p {
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.cinematic-card-stage .ritual-section-header h2 {
+  color: #fff;
+  font-family: var(--display-font);
+  font-size: 34px;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.cinematic-card-stage .ritual-section-header button {
+  background: #fff;
+  color: #111;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24);
+}
+
+.cinematic-card-stage .pack-reveal-stage {
+  display: grid;
+  min-height: 100dvh;
+  align-items: center;
+  padding-top: 58px;
+  padding-bottom: 24px;
+}
+
+.cinematic-card-stage .music-card-back,
+.cinematic-card-stage .ritual-reveal-card {
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.44);
+}
+
+.cinematic-card-stage .music-card-back {
+  min-height: min(72vh, 650px);
+}
+
+.cinematic-card-stage .ritual-reveal-card {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 390px);
+  max-height: none;
+  min-height: auto;
+}
+
+.cinematic-card-stage .ritual-reveal-card.can-advance::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 27px;
+  border: 1px solid rgba(249, 199, 79, 0.24);
+  opacity: 0;
+  animation: cardReadyGlow 1400ms ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cinematic-card-stage .ritual-action-stack {
+  color: #111;
+}
+
+.music-card-back:disabled {
+  cursor: wait;
+}
+
+.music-card-back:disabled em {
+  animation: holdPulse 1.1s ease-in-out infinite;
+}
+
+.cinematic-card-stage .friend-reveal {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
 @keyframes ritualPackOpen {
-  0% { transform: translateY(0) rotate(0deg) scale(1); filter: brightness(1); }
-  8% { transform: translateY(-18px) rotate(0deg) scale(1.08); filter: brightness(1.08); }
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  8% { transform: translate3d(0, -18px, 0) rotate(0deg) scale(1.08); }
   16% { transform: translateY(-20px) rotate(-3deg) scale(1.1); }
   24% { transform: translateY(-22px) rotate(2.4deg) scale(1.105); }
   32% { transform: translateY(-21px) rotate(-1.9deg) scale(1.11); }
-  44% { transform: translateY(-24px) rotate(1.2deg) scale(1.115); filter: brightness(1.25) saturate(1.18); }
+  44% { transform: translate3d(0, -24px, 0) rotate(1.2deg) scale(1.115); }
   58% { transform: translateY(-22px) rotate(-0.9deg) scale(1.1); }
   72% { transform: translateY(-16px) rotate(0.5deg) scale(1.06); }
   88% { transform: translateY(-6px) rotate(-0.2deg) scale(1.025); }
-  100% { transform: translateY(0) rotate(0deg) scale(1); filter: brightness(1); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
 }
 
 @keyframes cardRevealIn {
@@ -4096,11 +4344,11 @@ p {
 }
 
 @keyframes packCrinkleTear {
-  0% { transform: translateX(-18px) scaleX(0.35); opacity: 0; filter: contrast(1); }
-  25% { opacity: 1; filter: contrast(1.15); }
+  0% { transform: translate3d(-18px, 0, 0) scaleX(0.35); opacity: 0; }
+  25% { opacity: 1; }
   48% { transform: translateX(8px) scaleX(1); }
   68% { transform: translateX(-4px) scaleX(1.03); opacity: 1; }
-  100% { transform: translateX(0) scaleX(1); opacity: 0.76; filter: contrast(1.2); }
+  100% { transform: translate3d(0, 0, 0) scaleX(1); opacity: 0.76; }
 }
 
 @keyframes packBackgroundPulse {
@@ -4154,6 +4402,12 @@ p {
   to { opacity: 1; transform: rotateY(0deg) scale(1); }
 }
 
+@keyframes cardPlaceIntoCollection {
+  from { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  55% { opacity: 0.86; transform: translate3d(22px, -18px, 0) rotate(3deg) scale(0.96); }
+  to { opacity: 0; transform: translate3d(92px, 84px, 0) rotate(8deg) scale(0.82); }
+}
+
 @keyframes rarityTagPop {
   from { opacity: 0; transform: scale(0.7) rotate(-4deg); }
   to { opacity: 1; transform: scale(1) rotate(0); }
@@ -4166,10 +4420,10 @@ p {
 }
 
 @keyframes suspenseFlip {
-  0% { opacity: 1; transform: rotateY(0deg) rotateX(0deg) scale(1); filter: brightness(1); }
-  42% { opacity: 1; transform: rotateY(78deg) rotateX(2deg) scale(1.04); filter: brightness(1.5); }
+  0% { opacity: 1; transform: rotateY(0deg) rotateX(0deg) translateZ(0) scale(1); }
+  42% { opacity: 1; transform: rotateY(78deg) rotateX(2deg) translateZ(0) scale(1.04); }
   68% { opacity: 0.55; transform: rotateY(118deg) rotateX(-2deg) scale(0.99); }
-  100% { opacity: 0; transform: rotateY(180deg) rotateX(0deg) scale(0.94); filter: brightness(1.1); }
+  100% { opacity: 0; transform: rotateY(180deg) rotateX(0deg) translateZ(0) scale(0.94); }
 }
 
 @keyframes revealFlash {
@@ -4179,9 +4433,9 @@ p {
 }
 
 @keyframes albumHeroReveal {
-  from { opacity: 0; transform: translateY(24px) scale(0.86) rotate(-1deg); filter: saturate(0.6) brightness(0.8); }
-  72% { transform: translateY(-4px) scale(1.025) rotate(0.4deg); }
-  to { opacity: 1; transform: translateY(0) scale(1) rotate(0); filter: saturate(1) brightness(1); }
+  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.86) rotate(-1deg); }
+  72% { transform: translate3d(0, -4px, 0) scale(1.025) rotate(0.4deg); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0); }
 }
 
 @keyframes friendRevealIn {
@@ -4192,6 +4446,21 @@ p {
 @keyframes revealTextIn {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes continuePromptPulse {
+  0%, 100% { opacity: 0.42; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.82; transform: translate3d(0, -2px, 0); }
+}
+
+@keyframes cardReadyGlow {
+  0%, 100% { opacity: 0; transform: scale(0.992); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes revealPlaceholderBreathe {
+  0%, 100% { opacity: 0.52; transform: scale(0.985); }
+  50% { opacity: 0.86; transform: scale(1); }
 }
 
 @keyframes reactionBurst {
@@ -4208,4 +4477,14 @@ p {
 @keyframes summaryCardIn {
   from { opacity: 0; transform: translateY(14px) scale(0.94); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cinematicTextIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes holdPulse {
+  0%, 100% { opacity: 0.54; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
 }

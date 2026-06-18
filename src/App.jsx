@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Archive,
   BadgePlus,
@@ -207,6 +207,8 @@ const ritualSubmissions = [
   { friend: "Avery", song: songs[4], status: "Submitted" },
 ];
 
+const ritualReactions = ["❤️", "🔥", "😭", "🤯"];
+
 const navItems = [
   { key: "ritual", label: "Ritual", icon: Sparkles },
   { key: "artwork", label: "Art", icon: Disc3 },
@@ -226,6 +228,9 @@ export function App() {
   const [revealedCount, setRevealedCount] = useState(1);
   const [cardFace, setCardFace] = useState("back");
   const [isCardFlipping, setIsCardFlipping] = useState(false);
+  const [canFlipCard, setCanFlipCard] = useState(false);
+  const [frontRevealPhase, setFrontRevealPhase] = useState(0);
+  const [isAdvancingCard, setIsAdvancingCard] = useState(false);
   const [likedCards, setLikedCards] = useState([]);
   const [cardReactions, setCardReactions] = useState({});
   const [reactionBursts, setReactionBursts] = useState({});
@@ -242,6 +247,36 @@ export function App() {
     if (rarityFilter === "All") return songs;
     return songs.filter((song) => song.funnyTag === rarityFilter);
   }, [rarityFilter]);
+  const isCinematicReveal = activeTab === "ritual" && ["opening", "reveal"].includes(ritualStep);
+
+  useEffect(() => {
+    if (ritualStep !== "reveal" || cardFace !== "back" || isCardFlipping) {
+      setCanFlipCard(false);
+      return undefined;
+    }
+
+    const revealPause = window.setTimeout(() => setCanFlipCard(true), 1650);
+    return () => window.clearTimeout(revealPause);
+  }, [cardFace, isCardFlipping, revealedCount, ritualStep]);
+
+  useEffect(() => {
+    if (ritualStep !== "reveal" || cardFace !== "front" || isCardFlipping) {
+      setFrontRevealPhase(0);
+      return undefined;
+    }
+
+    setFrontRevealPhase(0);
+    const phaseTimers = [
+      window.setTimeout(() => setFrontRevealPhase(1), 180),
+      window.setTimeout(() => setFrontRevealPhase(2), 920),
+      window.setTimeout(() => setFrontRevealPhase(3), 1700),
+      window.setTimeout(() => setFrontRevealPhase(4), 2220),
+      window.setTimeout(() => setFrontRevealPhase(5), 3040),
+      window.setTimeout(() => setFrontRevealPhase(6), 3760),
+    ];
+
+    return () => phaseTimers.forEach((timer) => window.clearTimeout(timer));
+  }, [cardFace, isCardFlipping, revealedCount, ritualStep]);
 
   const inspectSong = (song) => {
     setSelectedSong(song);
@@ -261,20 +296,24 @@ export function App() {
     setRevealedCount(0);
     setCardFace("back");
     setIsCardFlipping(false);
+    setCanFlipCard(false);
+    setFrontRevealPhase(0);
+    setIsAdvancingCard(false);
     setTimeout(() => {
       setRitualStep("reveal");
       setRevealedCount(1);
       setCardFace("back");
-    }, 3600);
+    }, 4300);
   };
 
   const flipRitualCard = () => {
-    if (isCardFlipping) return;
+    if (isCardFlipping || !canFlipCard) return;
     setIsCardFlipping(true);
+    setCanFlipCard(false);
     setTimeout(() => {
       setCardFace("front");
       setIsCardFlipping(false);
-    }, 620);
+    }, 900);
   };
 
   const reactToRitualCard = (title, reaction) => {
@@ -287,6 +326,19 @@ export function App() {
       [title]: { reaction, id: Date.now() },
     }));
     setLikedCards((current) => (current.includes(title) ? current : [...current, title]));
+  };
+
+  const revealNextRitualCard = () => {
+    if (isAdvancingCard) return;
+    setIsAdvancingCard(true);
+    window.setTimeout(() => {
+      setRevealedCount((count) => Math.min(count + 1, ritualSubmissions.length));
+      setCardFace("back");
+      setIsCardFlipping(false);
+      setCanFlipCard(false);
+      setFrontRevealPhase(0);
+    }, 360);
+    window.setTimeout(() => setIsAdvancingCard(false), 820);
   };
 
   const renderScreen = () => {
@@ -349,6 +401,9 @@ export function App() {
           revealedCount={revealedCount}
           cardFace={cardFace}
           isCardFlipping={isCardFlipping}
+          canFlipCard={canFlipCard}
+          frontRevealPhase={frontRevealPhase}
+          isAdvancingCard={isAdvancingCard}
           likedCards={likedCards}
           cardReactions={cardReactions}
           reactionBursts={reactionBursts}
@@ -365,13 +420,12 @@ export function App() {
             setRevealedCount(1);
             setCardFace("back");
             setIsCardFlipping(false);
+            setCanFlipCard(false);
+            setFrontRevealPhase(0);
+            setIsAdvancingCard(false);
           }}
           onFlipCard={flipRitualCard}
-          onRevealNext={() => {
-            setRevealedCount((count) => Math.min(count + 1, ritualSubmissions.length));
-            setCardFace("back");
-            setIsCardFlipping(false);
-          }}
+          onRevealNext={revealNextRitualCard}
           onReactCard={reactToRitualCard}
           onExportPlaylist={() => {
             setPlaylistExported(true);
@@ -390,6 +444,9 @@ export function App() {
             setRevealedCount(0);
             setCardFace("back");
             setIsCardFlipping(false);
+            setCanFlipCard(false);
+            setFrontRevealPhase(0);
+            setIsAdvancingCard(false);
             setLikedCards([]);
             setCardReactions({});
             setReactionBursts({});
@@ -411,17 +468,17 @@ export function App() {
   };
 
   return (
-    <main className="app-stage">
+    <main className={`app-stage ${isCinematicReveal ? "cinematic-mode" : ""}`}>
       <section className="phone-shell" aria-label="SGNL app prototype">
-        <div className="phone-screen">
-          <StatusBar />
+        <div className={`phone-screen ${isCinematicReveal ? "cinematic-phone-screen" : ""}`}>
+          {!isCinematicReveal && <StatusBar />}
           <div className="screen-scroll">{renderScreen()}</div>
-          {!isInspecting && activeTab !== "submit" && <TabBar active={activeTab} onChange={setActiveTab} />}
+          {!isCinematicReveal && !isInspecting && activeTab !== "submit" && <TabBar active={activeTab} onChange={setActiveTab} />}
         </div>
       </section>
-      <aside className="desktop-context" aria-label="Design direction">
+      {!isCinematicReveal && <aside className="desktop-context" aria-label="Design direction">
         <VisualLanguageAside />
-      </aside>
+      </aside>}
     </main>
   );
 }
@@ -431,6 +488,9 @@ function WeeklyRitualScreen({
   revealedCount,
   cardFace,
   isCardFlipping,
+  canFlipCard,
+  frontRevealPhase,
+  isAdvancingCard,
   likedCards,
   cardReactions,
   reactionBursts,
@@ -452,17 +512,19 @@ function WeeklyRitualScreen({
   const fridayAvailable = ["friday", "opening", "rarity", "reveal", "playlist", "binder"].includes(step);
   const activeEntry = ritualSubmissions[Math.max(0, revealedCount - 1)];
   const allRevealed = revealedCount >= ritualSubmissions.length;
-  const finalCardReady = allRevealed && cardFace === "front";
+  const cardRevealComplete = cardFace === "front" && frontRevealPhase >= 6;
+  const finalCardReady = allRevealed && cardRevealComplete;
+  const isCinematic = ["opening", "reveal"].includes(step);
 
   return (
-    <section className={`screen ritual-screen ritual-${step}`}>
-      <AppHeader title="Friday Ritual" subtitle="Validate the weekly loop." action={<AvatarStack names={["George", "Jordan", "Riley"]} />} />
+    <section className={`screen ritual-screen ritual-${step} ${isCinematic ? "cinematic-reveal-screen" : ""}`}>
+      {!isCinematic && <AppHeader title="Friday Ritual" subtitle="Validate the weekly loop." action={<AvatarStack names={["George", "Jordan", "Riley"]} />} />}
 
-      <section className="ritual-progress" aria-label="Weekly ritual progress">
+      {!isCinematic && <section className="ritual-progress" aria-label="Weekly ritual progress">
         {["Submit", "Hidden", "Friday", "Open", "Rarity", "React", "Export", "Binder"].map((item, index) => (
           <span className={ritualStepIndex(step) >= index ? "active" : ""} key={item}>{item}</span>
         ))}
-      </section>
+      </section>}
 
       {step === "submit" && (
         <section className="ritual-panel submit-ritual-panel">
@@ -494,21 +556,19 @@ function WeeklyRitualScreen({
       )}
 
       {step === "opening" && (
-        <section className="ritual-panel friday-ritual-panel">
-          <h2>Opening Velvet Collective...</h2>
-          <p>The sealed songs are becoming cards.</p>
+        <section className="ritual-panel friday-ritual-panel cinematic-pack-stage">
+          <p className="cinematic-kicker">Velvet Collective · Week 07</p>
           <RitualPack available opening />
         </section>
       )}
 
       {step === "reveal" && (
-        <section className="ritual-panel reveal-ritual-panel">
+        <section className="ritual-panel reveal-ritual-panel cinematic-card-stage">
           <div className="ritual-section-header">
             <div>
-              <p>{cardFace === "front" ? "Song revealed" : isCardFlipping ? "Flipping card" : "Card back"}</p>
+              <p>{cardRevealComplete ? "Pick revealed" : cardFace === "front" ? "Let it land" : isCardFlipping ? "Flipping card" : canFlipCard ? "Tap to discover" : "Wait for it..."}</p>
               <h2>Card {revealedCount} of {ritualSubmissions.length}</h2>
             </div>
-            {cardFace === "front" && !allRevealed && <button onClick={onRevealNext} type="button">Next Card</button>}
           </div>
           {activeEntry && (
             <PackRevealStage
@@ -517,9 +577,14 @@ function WeeklyRitualScreen({
               totalCards={ritualSubmissions.length}
               face={cardFace}
               isFlipping={isCardFlipping}
+              canFlip={canFlipCard}
+              frontRevealPhase={frontRevealPhase}
+              isAdvancing={isAdvancingCard}
+              canAdvance={cardRevealComplete && !allRevealed}
               reaction={cardReactions[activeEntry.song.title]}
               reactionBurst={reactionBursts[activeEntry.song.title]}
               onFlip={onFlipCard}
+              onAdvance={onRevealNext}
               onReact={(reaction) => onReactCard(activeEntry.song.title, reaction)}
             />
           )}
@@ -570,7 +635,7 @@ function WeeklyRitualScreen({
         </section>
       )}
 
-      <section className="ritual-state-card">
+      {!isCinematic && <section className="ritual-state-card">
         <strong>Current state</strong>
         <span>Submitted: {submitted ? "Yes, hidden" : "No"}</span>
         <span>Friday available: {fridayAvailable ? "Yes" : "No"}</span>
@@ -578,7 +643,7 @@ function WeeklyRitualScreen({
         <span>Cards revealed: {step === "reveal" || step === "playlist" || step === "binder" ? revealedCount : 0}</span>
         <span>Playlist: {playlistExported ? "Exported" : "Not exported"}</span>
         <span>Binder: {savedToBinder ? "Saved" : "Not saved"}</span>
-      </section>
+      </section>}
     </section>
   );
 }
@@ -640,16 +705,16 @@ function RitualPack({ available, opening, onOpen }) {
   );
 }
 
-function PackRevealStage({ entry, cardNumber, totalCards, face, isFlipping, reaction, reactionBurst, onFlip, onReact }) {
+function PackRevealStage({ entry, cardNumber, totalCards, face, isFlipping, canFlip, frontRevealPhase, isAdvancing, canAdvance, reaction, reactionBurst, onFlip, onAdvance, onReact }) {
   return (
-    <section className={`pack-reveal-stage face-${face} ${isFlipping ? "is-flipping" : ""}`}>
+    <section className={`pack-reveal-stage face-${face} ${isFlipping ? "is-flipping" : ""} ${isAdvancing ? "is-advancing-card" : ""}`}>
       {face === "back" && !isFlipping ? (
-        <button className="music-card-back" onClick={onFlip} type="button">
+        <button className="music-card-back" disabled={!canFlip} onClick={onFlip} type="button">
           <span>SGNL</span>
           <strong>Weekly Music Card</strong>
           <small>Velvet Collective · Week 07</small>
           <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
-          <em>Tap to flip</em>
+          <em>{canFlip ? "Tap to flip" : "Hold..."}</em>
         </button>
       ) : isFlipping ? (
         <div className="music-card-back music-card-flipping" aria-live="polite">
@@ -659,36 +724,77 @@ function PackRevealStage({ entry, cardNumber, totalCards, face, isFlipping, reac
           <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
         </div>
       ) : (
-        <RitualRevealCard entry={entry} cardNumber={cardNumber} totalCards={totalCards} reaction={reaction} reactionBurst={reactionBurst} onReact={onReact} />
+        <RitualRevealCard
+          entry={entry}
+          cardNumber={cardNumber}
+          totalCards={totalCards}
+          revealPhase={frontRevealPhase}
+          canAdvance={canAdvance}
+          reaction={reaction}
+          reactionBurst={reactionBurst}
+          onAdvance={onAdvance}
+          onReact={onReact}
+        />
       )}
     </section>
   );
 }
 
-function RitualRevealCard({ entry, cardNumber, totalCards, reaction, reactionBurst, onReact }) {
-  const reactions = ["❤️", "🔥", "😭", "🤯"];
+function RitualRevealCard({ entry, cardNumber, totalCards, revealPhase, canAdvance, reaction, reactionBurst, onAdvance, onReact }) {
+  const handleCardClick = (event) => {
+    if (!canAdvance || event.target.closest("button")) return;
+    onAdvance();
+  };
+
+  const handleCardKeyDown = (event) => {
+    if (!canAdvance || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    onAdvance();
+  };
+
   return (
-    <article className="ritual-reveal-card">
+    <article
+      className={`ritual-reveal-card phase-${revealPhase} ${canAdvance ? "can-advance" : ""}`}
+      onClick={handleCardClick}
+      onKeyDown={handleCardKeyDown}
+      role={canAdvance ? "button" : undefined}
+      tabIndex={canAdvance ? 0 : undefined}
+    >
       <div className="collector-meta">
         <span>Velvet Collective, Week 07</span>
         <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
       </div>
-      <span className="friend-reveal">Submitted by {entry.friend}</span>
-      <AlbumArt song={entry.song} />
+      {revealPhase >= 1 && <span className="friend-reveal">{possessive(entry.friend)} Pick</span>}
+      {revealPhase >= 2 ? <AlbumArt song={entry.song} /> : <div className="album-reveal-placeholder" aria-hidden="true"></div>}
       <div className="ritual-reveal-copy">
-        <h3>{entry.song.title}</h3>
-        <p>{entry.song.artist}</p>
-        <button className="audio-preview-button" type="button"><Play size={15} fill="currentColor" /> Preview</button>
-        <div className="rarity-reveal-row">
-          <FunnyRarityTag tag={entry.song.funnyTag} />
-          <span><Heart size={15} fill="currentColor" /> {entry.song.likes + (reaction ? 1 : 0)}</span>
-        </div>
-        <div className="reaction-buttons" aria-label="React to card">
-          {reactions.map((item) => (
-            <button className={reaction === item ? "selected" : ""} onClick={() => onReact(item)} type="button" key={item}>{item}</button>
-          ))}
-        </div>
-        {reactionBurst?.reaction && <span className="reaction-burst" key={reactionBurst.id}>{reactionBurst.reaction}</span>}
+        {revealPhase >= 3 && <h3>{entry.song.title}</h3>}
+        {revealPhase >= 4 && <p>{entry.song.artist}</p>}
+        {revealPhase >= 4 && <button className="audio-preview-button" onClick={(event) => event.stopPropagation()} type="button"><Play size={15} fill="currentColor" /> Preview</button>}
+        {revealPhase >= 5 && (
+          <div className="rarity-reveal-row">
+            <FunnyRarityTag tag={entry.song.funnyTag} />
+            <span><Heart size={15} fill="currentColor" /> {entry.song.likes + (reaction ? 1 : 0)}</span>
+          </div>
+        )}
+        {revealPhase >= 6 && (
+          <div className="reaction-buttons" aria-label="React to card">
+            {ritualReactions.map((item) => (
+              <button
+                className={reaction === item ? "selected" : ""}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onReact(item);
+                }}
+                type="button"
+                key={item}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        )}
+        {revealPhase >= 6 && reactionBurst?.reaction && <span className="reaction-burst" key={reactionBurst.id}>{reactionBurst.reaction}</span>}
+        {canAdvance && <span className="tap-card-prompt">Tap card for next</span>}
       </div>
     </article>
   );
@@ -714,6 +820,10 @@ function PackSummaryGrid({ entries, reactions }) {
       </div>
     </section>
   );
+}
+
+function possessive(name) {
+  return name.endsWith("s") ? `${name}'` : `${name}'s`;
 }
 
 function RitualSongRow({ entry, compact = false }) {
