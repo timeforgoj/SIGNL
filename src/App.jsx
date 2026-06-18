@@ -255,7 +255,7 @@ export function App() {
       return undefined;
     }
 
-    const revealPause = window.setTimeout(() => setCanFlipCard(true), 1650);
+    const revealPause = window.setTimeout(() => setCanFlipCard(true), 720);
     return () => window.clearTimeout(revealPause);
   }, [cardFace, isCardFlipping, revealedCount, ritualStep]);
 
@@ -266,14 +266,12 @@ export function App() {
     }
 
     setFrontRevealPhase(0);
-    const phaseTimers = [
-      window.setTimeout(() => setFrontRevealPhase(1), 180),
-      window.setTimeout(() => setFrontRevealPhase(2), 920),
-      window.setTimeout(() => setFrontRevealPhase(3), 1700),
-      window.setTimeout(() => setFrontRevealPhase(4), 2220),
-      window.setTimeout(() => setFrontRevealPhase(5), 3040),
-      window.setTimeout(() => setFrontRevealPhase(6), 3760),
-    ];
+    const phaseDelays = revealedCount === 1
+      ? [120, 620, 980, 1240, 1620, 1980]
+      : [0, 170, 330, 470, 680, 880];
+    const phaseTimers = phaseDelays.map((delay, index) => (
+      window.setTimeout(() => setFrontRevealPhase(index + 1), delay)
+    ));
 
     return () => phaseTimers.forEach((timer) => window.clearTimeout(timer));
   }, [cardFace, isCardFlipping, revealedCount, ritualStep]);
@@ -303,7 +301,7 @@ export function App() {
       setRitualStep("reveal");
       setRevealedCount(1);
       setCardFace("back");
-    }, 4300);
+    }, 3300);
   };
 
   const flipRitualCard = () => {
@@ -313,7 +311,7 @@ export function App() {
     setTimeout(() => {
       setCardFace("front");
       setIsCardFlipping(false);
-    }, 900);
+    }, 620);
   };
 
   const reactToRitualCard = (title, reaction) => {
@@ -333,12 +331,12 @@ export function App() {
     setIsAdvancingCard(true);
     window.setTimeout(() => {
       setRevealedCount((count) => Math.min(count + 1, ritualSubmissions.length));
-      setCardFace("back");
+      setCardFace("front");
       setIsCardFlipping(false);
       setCanFlipCard(false);
       setFrontRevealPhase(0);
-    }, 360);
-    window.setTimeout(() => setIsAdvancingCard(false), 820);
+    }, 240);
+    window.setTimeout(() => setIsAdvancingCard(false), 520);
   };
 
   const renderScreen = () => {
@@ -566,7 +564,7 @@ function WeeklyRitualScreen({
         <section className="ritual-panel reveal-ritual-panel cinematic-card-stage">
           <div className="ritual-section-header">
             <div>
-              <p>{cardRevealComplete ? "Pick revealed" : cardFace === "front" ? "Let it land" : isCardFlipping ? "Flipping card" : canFlipCard ? "Tap to discover" : "Wait for it..."}</p>
+              <p>{cardRevealComplete ? "Tap top card" : cardFace === "front" ? "Revealing pick" : isCardFlipping ? "Deck flip" : canFlipCard ? "Tap the deck" : "Deck ready"}</p>
               <h2>Card {revealedCount} of {ritualSubmissions.length}</h2>
             </div>
           </div>
@@ -709,17 +707,17 @@ function PackRevealStage({ entry, cardNumber, totalCards, face, isFlipping, canF
   return (
     <section className={`pack-reveal-stage face-${face} ${isFlipping ? "is-flipping" : ""} ${isAdvancing ? "is-advancing-card" : ""}`}>
       {face === "back" && !isFlipping ? (
-        <button className="music-card-back" disabled={!canFlip} onClick={onFlip} type="button">
+        <button className="music-card-back deck-card-back" disabled={!canFlip} onClick={onFlip} type="button">
           <span>SGNL</span>
-          <strong>Weekly Music Card</strong>
+          <strong>Weekly Music Deck</strong>
           <small>Velvet Collective · Week 07</small>
           <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
-          <em>{canFlip ? "Tap to flip" : "Hold..."}</em>
+          <em>{canFlip ? "Tap deck to reveal" : "Deck loading..."}</em>
         </button>
       ) : isFlipping ? (
         <div className="music-card-back music-card-flipping" aria-live="polite">
           <span>SGNL</span>
-          <strong>Opening the pick...</strong>
+          <strong>Flipping the deck...</strong>
           <small>Velvet Collective · Week 07</small>
           <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
         </div>
