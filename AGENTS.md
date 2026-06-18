@@ -42,3 +42,5 @@ Keep bold typography, strong hierarchy, bright colors, and playful energy. Reduc
 Focus current build work on Pack Opening V1 and the end-to-end Friday ritual: Home to Drop to Pack Available to Tap Pack to Pack Opening to Card Back to Card Flip to Song Reveal to Friend Attribution to Rarity Tag to Reactions to Add to Playlist to Save to Binder.
 
 Do not broaden this milestone into Profile redesign, Friends redesign, full Binder redesign, new design-system work, or decorative sticker passes. The pack opening should feel slower, more suspenseful, and more rewarding, with album artwork as the reveal's visual star and each card feeling tied to a friend, group, week, and collector number.
+
+Reveal Experience V2 direction: the product loop works, but the reveal must carry more emotional payoff. Keep future iteration focused on suspense and ceremony in the pack flow: delayed pack opening, collectible card backs, user-triggered flip, staged album-art/song/friend/rarity entrance, reaction delight, multi-card sequencing, and a final end screen with Export Playlist, View Binder, Share Pack, and Replay Opening. Do not solve this by redesigning unrelated screens.

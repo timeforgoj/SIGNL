@@ -224,8 +224,10 @@ export function App() {
   const [ritualStep, setRitualStep] = useState("submit");
   const [revealedCount, setRevealedCount] = useState(1);
   const [cardFace, setCardFace] = useState("back");
+  const [isCardFlipping, setIsCardFlipping] = useState(false);
   const [likedCards, setLikedCards] = useState([]);
   const [cardReactions, setCardReactions] = useState({});
+  const [reactionBursts, setReactionBursts] = useState({});
   const [playlistExported, setPlaylistExported] = useState(false);
   const [savedToBinder, setSavedToBinder] = useState(false);
   const [isInspecting, setIsInspecting] = useState(false);
@@ -257,15 +259,29 @@ export function App() {
     setRitualStep("opening");
     setRevealedCount(0);
     setCardFace("back");
+    setIsCardFlipping(false);
     setTimeout(() => {
       setRitualStep("rarity");
-    }, 1850);
+    }, 2600);
+  };
+
+  const flipRitualCard = () => {
+    if (isCardFlipping) return;
+    setIsCardFlipping(true);
+    setTimeout(() => {
+      setCardFace("front");
+      setIsCardFlipping(false);
+    }, 620);
   };
 
   const reactToRitualCard = (title, reaction) => {
     setCardReactions((current) => ({
       ...current,
       [title]: current[title] === reaction ? null : reaction,
+    }));
+    setReactionBursts((current) => ({
+      ...current,
+      [title]: { reaction, id: Date.now() },
     }));
     setLikedCards((current) => (current.includes(title) ? current : [...current, title]));
   };
@@ -329,8 +345,10 @@ export function App() {
           step={ritualStep}
           revealedCount={revealedCount}
           cardFace={cardFace}
+          isCardFlipping={isCardFlipping}
           likedCards={likedCards}
           cardReactions={cardReactions}
+          reactionBursts={reactionBursts}
           playlistExported={playlistExported}
           savedToBinder={savedToBinder}
           onSubmitSong={() => {
@@ -343,11 +361,13 @@ export function App() {
             setRitualStep("reveal");
             setRevealedCount(1);
             setCardFace("back");
+            setIsCardFlipping(false);
           }}
-          onFlipCard={() => setCardFace("front")}
+          onFlipCard={flipRitualCard}
           onRevealNext={() => {
             setRevealedCount((count) => Math.min(count + 1, ritualSubmissions.length));
             setCardFace("back");
+            setIsCardFlipping(false);
           }}
           onReactCard={reactToRitualCard}
           onExportPlaylist={() => {
@@ -366,8 +386,10 @@ export function App() {
             setRitualStep("submit");
             setRevealedCount(0);
             setCardFace("back");
+            setIsCardFlipping(false);
             setLikedCards([]);
             setCardReactions({});
+            setReactionBursts({});
             setPlaylistExported(false);
             setSavedToBinder(false);
           }}
@@ -405,8 +427,10 @@ function WeeklyRitualScreen({
   step,
   revealedCount,
   cardFace,
+  isCardFlipping,
   likedCards,
   cardReactions,
+  reactionBursts,
   playlistExported,
   savedToBinder,
   onSubmitSong,
@@ -495,8 +519,8 @@ function WeeklyRitualScreen({
         <section className="ritual-panel reveal-ritual-panel">
           <div className="ritual-section-header">
             <div>
-              <p>{cardFace === "back" ? "Card back" : "Song revealed"}</p>
-              <h2>{revealedCount} of {ritualSubmissions.length} revealed</h2>
+              <p>{cardFace === "front" ? "Song revealed" : isCardFlipping ? "Flipping card" : "Card back"}</p>
+              <h2>Card {revealedCount} of {ritualSubmissions.length}</h2>
             </div>
             {cardFace === "front" && !allRevealed && <button onClick={onRevealNext} type="button">Next Card</button>}
           </div>
@@ -506,7 +530,9 @@ function WeeklyRitualScreen({
               cardNumber={revealedCount}
               totalCards={ritualSubmissions.length}
               face={cardFace}
+              isFlipping={isCardFlipping}
               reaction={cardReactions[activeEntry.song.title]}
+              reactionBurst={reactionBursts[activeEntry.song.title]}
               onFlip={onFlipCard}
               onReact={(reaction) => onReactCard(activeEntry.song.title, reaction)}
             />
@@ -618,10 +644,10 @@ function RitualPack({ available, opening, onOpen }) {
   );
 }
 
-function PackRevealStage({ entry, cardNumber, totalCards, face, reaction, onFlip, onReact }) {
+function PackRevealStage({ entry, cardNumber, totalCards, face, isFlipping, reaction, reactionBurst, onFlip, onReact }) {
   return (
-    <section className={`pack-reveal-stage face-${face}`}>
-      {face === "back" ? (
+    <section className={`pack-reveal-stage face-${face} ${isFlipping ? "is-flipping" : ""}`}>
+      {face === "back" && !isFlipping ? (
         <button className="music-card-back" onClick={onFlip} type="button">
           <span>SGNL</span>
           <strong>Weekly Music Card</strong>
@@ -629,15 +655,22 @@ function PackRevealStage({ entry, cardNumber, totalCards, face, reaction, onFlip
           <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
           <em>Tap to flip</em>
         </button>
+      ) : isFlipping ? (
+        <div className="music-card-back music-card-flipping" aria-live="polite">
+          <span>SGNL</span>
+          <strong>Opening the pick...</strong>
+          <small>Velvet Collective · Week 07</small>
+          <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
+        </div>
       ) : (
-        <RitualRevealCard entry={entry} cardNumber={cardNumber} totalCards={totalCards} reaction={reaction} onReact={onReact} />
+        <RitualRevealCard entry={entry} cardNumber={cardNumber} totalCards={totalCards} reaction={reaction} reactionBurst={reactionBurst} onReact={onReact} />
       )}
     </section>
   );
 }
 
-function RitualRevealCard({ entry, cardNumber, totalCards, reaction, onReact }) {
-  const reactions = ["❤️", "🔥", "🤯", "😭"];
+function RitualRevealCard({ entry, cardNumber, totalCards, reaction, reactionBurst, onReact }) {
+  const reactions = ["❤️", "🔥", "😭", "🤯"];
   return (
     <article className="ritual-reveal-card">
       <div className="collector-meta">
@@ -646,7 +679,7 @@ function RitualRevealCard({ entry, cardNumber, totalCards, reaction, onReact }) 
       </div>
       <AlbumArt song={entry.song} />
       <div className="ritual-reveal-copy">
-        <span>Submitted by {entry.friend}</span>
+        <span className="friend-reveal">Submitted by {entry.friend}</span>
         <h3>{entry.song.title}</h3>
         <p>{entry.song.artist}</p>
         <button className="audio-preview-button" type="button"><Play size={15} fill="currentColor" /> Preview</button>
@@ -659,6 +692,7 @@ function RitualRevealCard({ entry, cardNumber, totalCards, reaction, onReact }) 
             <button className={reaction === item ? "selected" : ""} onClick={() => onReact(item)} type="button" key={item}>{item}</button>
           ))}
         </div>
+        {reactionBurst?.reaction && <span className="reaction-burst" key={reactionBurst.id}>{reactionBurst.reaction}</span>}
       </div>
     </article>
   );
