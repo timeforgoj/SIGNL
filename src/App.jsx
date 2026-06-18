@@ -352,7 +352,6 @@ export function App() {
           onReactCard={reactToRitualCard}
           onExportPlaylist={() => {
             setPlaylistExported(true);
-            setRitualStep("playlist");
           }}
           onSaveBinder={() => {
             setSavedToBinder(true);
@@ -365,7 +364,7 @@ export function App() {
           onReset={() => {
             setSubmittedSong(null);
             setRitualStep("submit");
-            setRevealedCount(1);
+            setRevealedCount(0);
             setCardFace("back");
             setLikedCards([]);
             setCardReactions({});
@@ -514,9 +513,16 @@ function WeeklyRitualScreen({
           )}
           {finalCardReady && (
             <div className="ritual-action-stack">
-              <p>{likedCards.length} reaction{likedCards.length === 1 ? "" : "s"} added.</p>
-              <SGNLButton onClick={onExportPlaylist} icon={Download}>Export Playlist</SGNLButton>
-              <button onClick={onSaveBinder} type="button">Save to Binder</button>
+              <div>
+                <h3>Pack complete.</h3>
+                <p>{likedCards.length} reaction{likedCards.length === 1 ? "" : "s"} added. Save the discoveries or run it back.</p>
+              </div>
+              <SGNLButton onClick={onExportPlaylist} icon={Download}>
+                {playlistExported ? "Playlist Exported" : "Export Playlist"}
+              </SGNLButton>
+              <SGNLButton onClick={onViewBinder} icon={Archive}>View Binder</SGNLButton>
+              <button className="share-pack-button" type="button"><Share2 size={18} /> Share Pack</button>
+              <button onClick={onReset} type="button">Replay Opening</button>
             </div>
           )}
         </section>
