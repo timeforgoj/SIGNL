@@ -204,6 +204,7 @@ const ritualSubmissions = [
   { friend: "Riley", song: songs[5], status: "Submitted" },
   { friend: "Sam", song: songs[3], status: "Submitted" },
   { friend: "Taylor", song: songs[2], status: "Submitted" },
+  { friend: "Avery", song: songs[4], status: "Submitted" },
 ];
 
 const navItems = [
@@ -261,8 +262,10 @@ export function App() {
     setCardFace("back");
     setIsCardFlipping(false);
     setTimeout(() => {
-      setRitualStep("rarity");
-    }, 2600);
+      setRitualStep("reveal");
+      setRevealedCount(1);
+      setCardFace("back");
+    }, 3600);
   };
 
   const flipRitualCard = () => {
@@ -485,7 +488,7 @@ function WeeklyRitualScreen({
       {step === "friday" && (
         <section className="ritual-panel friday-ritual-panel">
           <h2>Friday pack is ready.</h2>
-          <p>5 friends submitted hidden songs. Tap the weekly pack to open it and reveal one collectible music card at a time.</p>
+          <p>6 friends submitted hidden songs. Tap the weekly pack to open it and reveal one collectible music card at a time.</p>
           <RitualPack available={fridayAvailable} opening={false} onOpen={onOpenPack} />
         </section>
       )}
@@ -495,23 +498,6 @@ function WeeklyRitualScreen({
           <h2>Opening Velvet Collective...</h2>
           <p>The sealed songs are becoming cards.</p>
           <RitualPack available opening />
-        </section>
-      )}
-
-      {step === "rarity" && (
-        <section className="ritual-panel rarity-ritual-panel">
-          <h2>Rarity assigned.</h2>
-          <p>SGNL compared popularity, release history, artist repeats, and group listening patterns. Tags are hidden until each card flips.</p>
-          <div className="rarity-assignment-list hidden-rarity-list">
-            {ritualSubmissions.map((entry) => (
-              <article key={entry.friend}>
-                <span>{entry.friend}</span>
-                <strong>{entry.song.title}</strong>
-                <small>Rarity locked</small>
-              </article>
-            ))}
-          </div>
-          <SGNLButton onClick={onAssignRarity} icon={Sparkles}>Start Card Reveal</SGNLButton>
         </section>
       )}
 
@@ -549,6 +535,7 @@ function WeeklyRitualScreen({
               <SGNLButton onClick={onViewBinder} icon={Archive}>View Binder</SGNLButton>
               <button className="share-pack-button" type="button"><Share2 size={18} /> Share Pack</button>
               <button onClick={onReset} type="button">Replay Opening</button>
+              <PackSummaryGrid entries={ritualSubmissions} reactions={cardReactions} />
             </div>
           )}
         </section>
@@ -631,14 +618,23 @@ function RitualPack({ available, opening, onOpen }) {
   const Component = onOpen ? "button" : "div";
   return (
     <Component className={`ritual-pack ${onOpen ? "tappable" : ""} ${available ? "available" : ""} ${opening ? "opening" : ""}`} onClick={onOpen} type={onOpen ? "button" : undefined}>
+      <span className="pack-depth-glow" aria-hidden="true"></span>
       <div className="ritual-pack-covers">
         {ritualSubmissions.map((entry) => <AlbumArt song={entry.song} key={entry.friend} />)}
       </div>
       <div>
         <span>SGNL: Velvet Collective</span>
         <strong>{available ? "Friday pack unlocked" : "Hidden until Friday"}</strong>
-        <small>Week 07 · 5 cards · Tap to open</small>
+        <small>Week 07 · {ritualSubmissions.length} cards · <em>Tap to open</em></small>
       </div>
+      {opening && (
+        <>
+          <span className="pack-top-lip" aria-hidden="true"></span>
+          <span className="pack-torn-mouth" aria-hidden="true"></span>
+          <span className="pack-crinkle one" aria-hidden="true"></span>
+          <span className="pack-crinkle two" aria-hidden="true"></span>
+        </>
+      )}
       {opening && <span className="pack-emerging-card" aria-hidden="true"></span>}
     </Component>
   );
@@ -677,9 +673,9 @@ function RitualRevealCard({ entry, cardNumber, totalCards, reaction, reactionBur
         <span>Velvet Collective, Week 07</span>
         <b>{String(cardNumber).padStart(2, "0")}/{String(totalCards).padStart(2, "0")}</b>
       </div>
+      <span className="friend-reveal">Submitted by {entry.friend}</span>
       <AlbumArt song={entry.song} />
       <div className="ritual-reveal-copy">
-        <span className="friend-reveal">Submitted by {entry.friend}</span>
         <h3>{entry.song.title}</h3>
         <p>{entry.song.artist}</p>
         <button className="audio-preview-button" type="button"><Play size={15} fill="currentColor" /> Preview</button>
@@ -695,6 +691,28 @@ function RitualRevealCard({ entry, cardNumber, totalCards, reaction, reactionBur
         {reactionBurst?.reaction && <span className="reaction-burst" key={reactionBurst.id}>{reactionBurst.reaction}</span>}
       </div>
     </article>
+  );
+}
+
+function PackSummaryGrid({ entries, reactions }) {
+  const reactionTotal = Object.values(reactions).filter(Boolean).length;
+  return (
+    <section className="pack-summary-grid" aria-label="Revealed pack summary">
+      <div>
+        <h4>Week 07 pack</h4>
+        <span>{entries.length} cards revealed · {reactionTotal} reaction{reactionTotal === 1 ? "" : "s"}</span>
+      </div>
+      <div>
+        {entries.map((entry, index) => (
+          <article key={entry.friend}>
+            <AlbumArt song={entry.song} />
+            <b>{String(index + 1).padStart(2, "0")}</b>
+            <strong>{entry.song.title}</strong>
+            <span>{entry.friend}</span>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
