@@ -1,0 +1,27 @@
+{
+  "name": "sgnl-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "convex": "convex dev",
+    "preview": "vite preview --host 127.0.0.1",
+    "video": "remotion studio src/remotion/index.tsx",
+    "video:still": "remotion still src/remotion/index.tsx SGNLLaunch --frame=120 --scale=0.25",
+    "video:render": "remotion render src/remotion/index.tsx SGNLLaunch out/sgnl-launch.mp4"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "5.0.4",
+    "convex": "^1.27.0",
+    "lucide-react": "^0.468.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "^4.0.355",
+    "vite": "6.4.2"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.474"
+  }
+}

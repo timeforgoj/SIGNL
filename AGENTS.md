@@ -1,0 +1,44 @@
+# Prototype Instructions
+
+Run the local server yourself and open the preview in the in-app browser. Do not give the user server-start instructions when you can run it.
+
+Before making substantial visual changes, use the Product Design plugin's `get-context` skill when the visual source is unclear or no longer matches the current goal. When the user gives durable prototype-specific design feedback, preferences, or decisions, record them in `AGENTS.md`.
+
+When implementing from a selected generated mock, treat that image as the source of truth for layout, component anatomy, density, spacing, color, typography, visible content, and hierarchy.
+
+## SGNL Visual Language
+
+SGNL should be designed as a weekly music ritual, not a music player or dashboard. Durable visual references: Superfan friendliness, Pokemon TCG Pocket collectibility, Letterboxd social identity, music zines, record sleeves, festival posters, ticket stubs, collectible packaging, and fan communities.
+
+Avoid drifting toward Notion, Linear, Airbnb, Spotify settings, productivity software, generic dashboards, or beige-heavy minimalism.
+
+Design system primitives come before individual screen redesigns:
+
+- Typography should use oversized condensed campaign slogans, editorial section heads, calm body copy, and stamped uppercase labels.
+- Stickers and badges should feel like physical collectible objects, not generic UI pills.
+- Rarity treatments must have distinct visual identities, not only different text.
+- Packs should be tactile foil merchandise with crimping, volume numbers, group branding, print grain, shine, and micro details.
+- Cards should feel like collectible music archive objects with week numbers, pack origins, friend attribution, rarity treatment, and collector metadata.
+- Backgrounds should feel printed with color blocks, poster black, grid paper, grain, and imperfections.
+- Motion should reinforce anticipation and collecting: pack shake, foil shimmer, pack opening, card flip, card tilt, rarity pop, reaction pop, and playlist celebration.
+
+## SGNL Music-First Correction
+
+Latest durable direction: stop adding stickers, tape, labels, textures, badges, or decorative clutter as the primary identity. SGNL should not feel like a dashboard that has been decorated.
+
+Rebuild around four core objects:
+
+- Friend Groups
+- Weekly Packs
+- Song Cards
+- Music Identity Profiles
+
+Album artwork should be the dominant visual asset throughout the product. Music and people carry the visual language: album covers, artist imagery, friend submissions, music discoveries, friend attribution, week history, reactions, and profile taste.
+
+Keep bold typography, strong hierarchy, bright colors, and playful energy. Reduce fake decoration. Song cards should be valuable because of the music attached to them, with large album art first, then title/artist/submitted-by, then rarity, likes, and week number.
+
+## SGNL Current Prototype Milestone
+
+Focus current build work on Pack Opening V1 and the end-to-end Friday ritual: Home to Drop to Pack Available to Tap Pack to Pack Opening to Card Back to Card Flip to Song Reveal to Friend Attribution to Rarity Tag to Reactions to Add to Playlist to Save to Binder.
+
+Do not broaden this milestone into Profile redesign, Friends redesign, full Binder redesign, new design-system work, or decorative sticker passes. The pack opening should feel slower, more suspenseful, and more rewarding, with album artwork as the reveal's visual star and each card feeling tied to a friend, group, week, and collector number.
